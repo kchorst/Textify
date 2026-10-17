@@ -163,6 +163,22 @@ let singleLineGeometryCache = { key: null, path: null };
 // ── DOM refs ──
 const pre            = document.getElementById('ascii-output');
 const spinner        = document.getElementById('spinner-overlay');
+const POP_DEFAULTS = Object.freeze({dot:6, spacing:13, outline:58, color:5, detail:75, levels:4, intensity:78, contrast:65, texture:5, popDetail:75, grid:1, selectedPanel:null});
+const popSettings = {...POP_DEFAULTS};
+function resetPopSettings(mode) {
+  for (const [key,val] of Object.entries(POP_DEFAULTS)) {
+    if ((mode === 'comic-pop' && ['dot','spacing','outline','color','detail'].includes(key)) ||
+        (mode === 'pop-art' && ['levels','intensity','contrast','texture','popDetail','grid','selectedPanel'].includes(key))) popSettings[key] = val;
+  }
+  syncPopControls();
+}
+function syncPopControls() {
+  for (const [id, key] of [['comic-dot','dot'],['comic-spacing','spacing'],['comic-outline','outline'],['comic-color','color'],['comic-detail','detail'],['pop-levels','levels'],['pop-intensity','intensity'],['pop-contrast','contrast'],['pop-texture','texture'],['pop-detail','popDetail'],['pop-grid','grid']]) {
+    const el = document.getElementById(id); if (!el) continue;
+    el.value = popSettings[key];
+    const readout = document.getElementById(id+'-val'); if (readout) readout.textContent = popSettings[key];
+  }
+}
 const modeBtns       = document.querySelectorAll('.mode-btn');
 const fontSlider     = document.getElementById('font-size-slider');
 const widthSlider    = document.getElementById('width-slider');
@@ -390,6 +406,7 @@ function doRender() {
     else if (currentMode === 'custom')      renderCustom(cols, rows);
     else if (currentMode === 'stipple')     renderStipple(cols, rows);
     else if (currentMode === 'single-line') renderSingleLine(cols, rows);
+    else if (currentMode === 'comic-pop' || currentMode === 'pop-art') renderPopPreview();
   } finally {
     // RC90 invariant: every render, successful or failed, preserves the user's
     // preview zoom. Renderers may adjust layout, but never own zoom state.
@@ -5004,6 +5021,7 @@ function saveSettings() {
     halftoneBgColor: currentHalftoneBgColor,
     transparentPng: currentTransparentPng,
     useImageColors: currentUseImageColors,
+    popSettings: popSettings,
     stippleDensity: currentStippleDensity,
     stippleVariant: currentStippleVariant,
     stippleColor: currentStippleColor,
@@ -5070,6 +5088,7 @@ function loadSettings() {
       currentHalftoneBgColor = s.halftoneBgColor ?? DEFAULTS.halftoneBgColor;
       currentTransparentPng = s.transparentPng ?? DEFAULTS.transparentPng;
       currentUseImageColors = s.useImageColors ?? DEFAULTS.useImageColors;
+      Object.assign(popSettings, s.popSettings || {});
       currentStippleDensity = s.stippleDensity ?? DEFAULTS.stippleDensity;
       currentStippleVariant = s.stippleVariant ?? DEFAULTS.stippleVariant;
       if (currentStippleVariant === 'even' || currentStippleVariant === 'high-contrast') currentStippleVariant = DEFAULTS.stippleVariant;
@@ -5210,6 +5229,7 @@ function syncBooleanButtons() {
 }
 
 function syncUI() {
+  syncPopControls();
   applyContextualControlRanges();
   fontSlider.value     = currentFontSize;
   widthSlider.value    = currentWidth;
@@ -5377,6 +5397,7 @@ btnReset.addEventListener('click', () => {
   currentInverseImage = DEFAULTS.inverseImage;
   currentZoom = DEFAULTS.zoom;
 
+  if (currentMode === 'comic-pop' || currentMode === 'pop-art') { popGridSnapshot=null; resetPopSettings(currentMode); }
   // Reset current mode's specific settings.
   if (currentMode === 'halftone') {
     currentColorImprovement = DEFAULTS.colorImprovement;
@@ -5780,6 +5801,10 @@ btnHtml.addEventListener('click', () => {
   img { display: block; max-width: 100%; height: auto; }
   `;
     content = `<img src="${dataUrl}" alt="Textify stipple render" />`;
+  } else if (currentMode === 'comic-pop' || currentMode === 'pop-art') {
+    const artCanvas = buildPopCanvas();
+    css = 'body { margin: 0; background: #ffffff; } img { display: block; max-width: 100%; height: auto; }';
+    content = `<img src="${artCanvas.toDataURL('image/png')}" alt="Textify pop art render">`;
   } else if (currentMode === 'single-line') {
     const lineCanvas = buildSingleLineCanvas();
     const dataUrl = lineCanvas.toDataURL('image/png');
@@ -5863,7 +5888,10 @@ function savePNG() {
 
   // Glitch mode uses different dimensions
   let canvas, ctx;
-  if (currentMode === 'stipple') {
+  if (currentMode === 'comic-pop' || currentMode === 'pop-art') {
+    canvas = buildPopCanvas();
+    ctx = canvas.getContext('2d');
+  } else if (currentMode === 'stipple') {
     canvas = buildStippleCanvas();
     ctx = canvas.getContext('2d');
   } else if (currentMode === 'single-line') {
@@ -6196,5 +6224,106 @@ if (!chromeStorage || !chromeStorage.local) {
       hideSpinner();
       pre.textContent = 'Error decoding image: ' + err.message;
     }
+  });
+}
+
+// 4.48.0 additive Pop Art control wiring; no legacy generator changes.
+function buildPopCanvas() {
+  return TextifyPop.render(pixelData, imgWidth, imgHeight, currentMode, popSettings, currentContrast, currentInverseImage);
+}
+let popGridSnapshot = null;
+function renderPopPreview() {
+  const canvas = buildPopCanvas();
+  applyVectorPreviewSize(canvas);
+  if (currentMode === 'pop-art' && popSettings.grid > 1)
+    canvas.style.height = (parseFloat(canvas.style.width) * canvas.height / canvas.width) + 'px';
+  const wrapper = document.createElement('div');
+  wrapper.className = 'pop-preview-wrapper';
+  const stage = document.createElement('div');
+  stage.className = 'pop-preview-stage';
+  stage.appendChild(canvas);
+  if (currentMode === 'pop-art' && popSettings.grid > 1) {
+    const grid = popSettings.grid;
+    let selection = -1;
+    const toolbar = document.createElement('div');
+    toolbar.className = 'pop-selection-toolbar';
+    const hint = document.createElement('span');
+    hint.className = 'pop-selection-hint';
+    hint.textContent = 'Click a panel to select it · double-click to make it Single';
+    const action = document.createElement('button');
+    action.type = 'button';
+    action.className = 'pop-panel-action';
+    action.textContent = 'Select a panel first';
+    action.disabled = true;
+    toolbar.append(hint, action);
+    wrapper.appendChild(toolbar);
+    const marker = document.createElement('div');
+    marker.className = 'pop-panel-selection';
+    marker.style.display = 'none';
+    const selectedTag = document.createElement('span');
+    selectedTag.className = 'pop-panel-selection-tag';
+    marker.appendChild(selectedTag);
+    stage.appendChild(marker);
+    function selectFromEvent(e) {
+      const rect = canvas.getBoundingClientRect();
+      const col = Math.min(grid - 1, Math.max(0, Math.floor((e.clientX - rect.left) / rect.width * grid)));
+      const row = Math.min(grid - 1, Math.max(0, Math.floor((e.clientY - rect.top) / rect.height * grid)));
+      selection = row * grid + col;
+      marker.style.display = 'block';
+      marker.style.left = (col * 100 / grid) + '%';
+      marker.style.top = (row * 100 / grid) + '%';
+      marker.style.width = (100 / grid) + '%';
+      marker.style.height = (100 / grid) + '%';
+      selectedTag.textContent = '✓ Panel ' + (selection + 1);
+      hint.textContent = 'Selected: panel ' + (selection + 1) + ' of ' + (grid * grid);
+      action.textContent = 'Make panel ' + (selection + 1) + ' Single';
+      action.disabled = false;
+    }
+    function makeSingle() {
+      if (selection < 0) return;
+      popGridSnapshot = grid;
+      popSettings.selectedPanel = selection;
+      popSettings.grid = 1;
+      syncPopControls();
+      render();
+    }
+    canvas.style.cursor = 'pointer';
+    canvas.title = 'Click to select a panel; double-click to make it Single';
+    canvas.addEventListener('click', selectFromEvent);
+    canvas.addEventListener('dblclick', e => { selectFromEvent(e); makeSingle(); });
+    action.addEventListener('click', makeSingle);
+  } else if (currentMode === 'pop-art' && popSettings.grid === 1 && popGridSnapshot) {
+    const toolbar = document.createElement('div');
+    toolbar.className = 'pop-selection-toolbar';
+    const info = document.createElement('span');
+    info.className = 'pop-selection-hint';
+    info.textContent = 'Viewing selected panel ' + (popSettings.selectedPanel + 1);
+    const back = document.createElement('button');
+    back.type = 'button';
+    back.className = 'pop-panel-action';
+    back.textContent = '← Back to ' + popGridSnapshot + '×' + popGridSnapshot + ' grid';
+    back.addEventListener('click', () => {
+      popSettings.grid = popGridSnapshot;
+      popSettings.selectedPanel = null;
+      popGridSnapshot = null;
+      syncPopControls();
+      render();
+    });
+    toolbar.append(info, back);
+    wrapper.appendChild(toolbar);
+  }
+  wrapper.appendChild(stage);
+  pre.replaceChildren(wrapper);
+  pre.style.display = 'block'; pre.style.background = '#ffffff'; pre.style.padding = '0';
+  pre.style.margin = '0'; pre.style.width = 'auto'; pre.style.height = 'auto'; pre.style.overflow = 'visible';
+}
+
+for (const [id,key] of [['comic-dot','dot'],['comic-spacing','spacing'],['comic-outline','outline'],['comic-color','color'],['comic-detail','detail'],['pop-levels','levels'],['pop-intensity','intensity'],['pop-contrast','contrast'],['pop-texture','texture'],['pop-detail','popDetail'],['pop-grid','grid']]) {
+  const el = document.getElementById(id);
+  el.addEventListener('input', () => {
+    popSettings[key] = Number(el.value);
+    if(key==='grid'){popSettings.selectedPanel=null;popGridSnapshot=null;}
+    const readout = document.getElementById(id+'-val'); if (readout) readout.textContent = el.value;
+    scheduleRender();
   });
 }

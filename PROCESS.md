@@ -1,6 +1,6 @@
 # Textify Rendering Process
 
-**Version 4.47.1**
+**Version 4.48.0 (4.47.1 historical pipeline retained)**
 
 This document describes the production transformation pipeline from a webpage image to the rendered/exported result.
 
@@ -169,3 +169,7 @@ PNG export redraws the current mode to an export canvas. TXT export is BW-only. 
 
 This document describes the production mechanics. The research papers, public implementation references, TSP-art lineage, Marilyn/Audrey/Rai development references, and the reasoning that led to Textify's specific deviations from classical algorithms are documented separately in `REFERENCES_AND_INFLUENCES.md`.
 
+
+## 4.48.0 additive pipeline
+
+Original image capture (`content.js`) and extension coordination (`background.js`) are unchanged from 4.47.1. `output.js` selects `comic-pop` or `pop-art`; `pop-renderers.js` handles isolated Canvas processing; `output.html`/`output.css` add style controls and the panel-selection interface. Both use the existing preview/Width/Zoom/export architecture. The legacy Stipple and TSP generators remain unchanged. An approved Warhol grid panel can be promoted to Single via stored deterministic panel index and returned to its grid. See `QA_REPORT.md` for regression scope and gates.

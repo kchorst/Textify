@@ -19,6 +19,8 @@
       <button class="mode-btn" data-mode="glitch">Glitch</button>
       <button class="mode-btn" data-mode="stipple">Stipple</button>
       <button class="mode-btn" data-mode="single-line">Single-Line</button>
+      <button class="mode-btn" data-mode="comic-pop">Comic Pop</button>
+      <button class="mode-btn" data-mode="pop-art">Pop Art</button>
       <button class="mode-btn" data-mode="custom">Custom</button>
     </div>
   </div>
@@ -64,6 +66,20 @@
         <input type="range" id="spacer-slider" min="0" max="5" step="1" value="0" />
         <span class="control-val" id="spacer-val">0</span>
       </div>
+
+
+      <!-- Additional independent Pop Art renderers; half-width control rows. -->
+      <div class="control-row comic-pop-only"><label for="comic-dot">Dot Size</label><input id="comic-dot" type="range" min="3" max="18" value="6" step="1"><span class="control-val" id="comic-dot-val">6</span></div>
+      <div class="control-row comic-pop-only"><label for="comic-spacing">Dot Spacing</label><input id="comic-spacing" type="range" min="6" max="24" value="13" step="1"><span class="control-val" id="comic-spacing-val">13</span></div>
+      <div class="control-row comic-pop-only"><label for="comic-outline">Outline Strength</label><input id="comic-outline" type="range" min="0" max="100" value="58" step="5"><span class="control-val" id="comic-outline-val">58</span></div>
+      <div class="control-row comic-pop-only"><label for="comic-color">Color Simplification</label><input id="comic-color" type="range" min="2" max="8" value="5" step="1"><span class="control-val" id="comic-color-val">5</span></div>
+      <div class="control-row comic-pop-only"><label for="comic-detail">Detail Preservation</label><input id="comic-detail" type="range" min="0" max="100" value="75" step="5"><span class="control-val" id="comic-detail-val">75</span></div>
+      <div class="control-row pop-art-only"><label for="pop-levels">Color Levels</label><input id="pop-levels" type="range" min="2" max="7" value="4" step="1"><span class="control-val" id="pop-levels-val">4</span></div>
+      <div class="control-row pop-art-only"><label for="pop-intensity">Color Intensity</label><input id="pop-intensity" type="range" min="0" max="100" value="78" step="5"><span class="control-val" id="pop-intensity-val">78</span></div>
+      <div class="control-row pop-art-only"><label for="pop-contrast">Graphic Contrast</label><input id="pop-contrast" type="range" min="0" max="100" value="65" step="5"><span class="control-val" id="pop-contrast-val">65</span></div>
+      <div class="control-row pop-art-only"><label for="pop-texture">Print Texture</label><input id="pop-texture" type="range" min="0" max="100" value="5" step="5"><span class="control-val" id="pop-texture-val">5</span></div>
+      <div class="control-row pop-art-only"><label for="pop-detail">Detail Preservation</label><input id="pop-detail" type="range" min="0" max="100" value="75" step="5"><span class="control-val" id="pop-detail-val">75</span></div>
+      <div class="control-row pop-art-only"><label for="pop-grid">Panels</label><select id="pop-grid"><option value="1">Single</option><option value="2">2 × 2</option><option value="3">3 × 3</option></select></div>
 
       <div class="control-row stipple-only transform-priority">
         <label for="stipple-density-slider">Dot Detail / Count</label>
@@ -294,6 +310,7 @@
     </div>
   </div>
 
+  <script src="pop-renderers.js"></script>
   <script src="output.js"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 # Textify User Guide
 
-**Version 4.47.1**
+**Version 4.48.0 — stable release**
 
 ## 1. Select an image
 
@@ -118,3 +118,38 @@ Stipple and especially TSP modes can be computationally heavier than text modes 
 
 Users interested in how the artwork is generated can read `PROCESS.md` for the exact release pipeline and `REFERENCES_AND_INFLUENCES.md` for the research lineage, public implementation references, artistic influences, development reference images, and the design decisions behind the four Stipple and four Single-Line styles.
 
+
+
+## 4.48.0 release-candidate features — Comic Pop and Pop Art
+
+Two independent, browser-native renderers were added without rewriting existing transformation algorithms. Comic Pop uses simplified color regions, luminance-sensitive Ben-Day-style dots, and gradient-informed outlines. Pop Art uses screenprint-inspired posterization, vivid color palettes, texture, and optional single, 2×2, or 3×3 panels. Both inherit the common Width, Contrast, Zoom, HTML and PNG export paths and have dedicated half-width controls.
+
+**Status: release candidate, pending final Chrome QA.** Default rendering quality across varied photographs and complete browser extension regression testing are not yet certified. Keep 4.47.1 as the accepted release until visual review and sign-off.
+
+## 6. Comic Pop / Lichtenstein-inspired
+
+Click **Comic Pop** to transform the chosen image into a comic-print illustration. The default uses a deliberately limited set of flat colors (black, cream, red, yellow, blue, pale pink and restrained auburn) with graphic contours. Red or blue Ben-Day dots are selectively printed over eligible regions: smaller for lighter tones, larger for darker printable midtones. Flat highlights and dense ink regions can remain undotted. Dots use a regular grid, not stipple/random placement. Defaults are calibrated; controls refine artistic preferences rather than repairing the output.
+
+- **Dot Size** adjusts printed dot diameter; **Dot Spacing** adjusts the screen lattice.
+- **Outline Strength** changes the emphasis of graphic contours.
+- **Color Simplification** reduces available color groups.
+- **Detail Preservation** adjusts the contour/structure emphasis.
+- Shared **Width**, **Contrast**, and **Zoom** are available in the standard group. PNG and HTML exports work through the existing export actions.
+
+## 7. Pop Art / Warhol-inspired
+
+Click **Pop Art** to use bright graphic screenprint-like color combinations. Adjust **Color Levels**, **Color Intensity**, **Graphic Contrast**, **Print Texture**, and **Detail Preservation**. Choose **Panels**: Single, 2 × 2, or 3 × 3.
+
+**Promote your favorite grid panel to Single:**
+
+1. Choose a 2 × 2 or 3 × 3 grid and render.
+2. Click a panel: a prominent yellow outline and panel number mark your choice.
+3. Click **Make panel N Single** in the toolbar above the image, or double-click the panel.
+4. The selected panel fills the Single view with its exact palette rather than getting a newly randomized palette.
+5. Use **Back to Grid** to return to the original multiple-panel arrangement. Export PNG or HTML to save the currently displayed view.
+
+The chosen panel affects the current image session only; it does not permanently overwrite the factory Single default. **Reset** restores calibrated controls.
+
+## 8. 4.48.0 release candidate notes
+
+No cloud account, external art API, or server rendering is required. If no output appears after switching modes, reload the extension and confirm the originating webpage permits image capture. The file `QA_REPORT.md` distinguishes automated checks from Chrome manual-acceptance gates.

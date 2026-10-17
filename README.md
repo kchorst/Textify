@@ -1,8 +1,8 @@
 # Textify
 
-**Version 4.47.1 — release build**
+**Version 4.48.0 — stable release**
 
-Textify is a Manifest V3 browser extension that converts images found on webpages into stylized text and graphic renditions. It runs locally in the browser and includes eight transformation modes:
+Textify is a Manifest V3 browser extension that converts images found on webpages into stylized text and graphic renditions. It runs locally in the browser and includes ten transformation modes:
 
 - **BW** — monochrome ASCII text
 - **Color ASCII** — ASCII characters colored from the source image
@@ -12,12 +12,12 @@ Textify is a Manifest V3 browser extension that converts images found on webpage
 - **Stipple** — four dot-distribution styles
 - **Single-Line** — four TSP/continuous-line styles
 - **Custom** — configurable block density, orientation, spacing, and colors
+- **Comic Pop** — classic comic-ink illustration with limited plate colors, region-aware Ben-Day dots whose size responds to tone, and strong contours
+- **Pop Art** — color-screenprint treatment with Single, 2 × 2, and 3 × 3 views and a selectable panel-to-Single workflow
 
 ## Release status
 
-Version 4.47.1 promotes the RC93 rendering/UI state to release. The accepted rendering engine, defaults, control ranges, and UI are unchanged from RC93. The only runtime change after RC93 is a Manifest V3 service-worker hardening fix so toolbar overlay toggling remains reliable after the background worker is suspended or restarted.
-
-The release also removes development-history files from the shipping package and replaces the corrupted RC license file with a valid PolyForm Noncommercial 1.0.0 notice.
+**4.48.0 is a release candidate awaiting final Chrome extension acceptance.** It branches from the accepted **4.47.1** baseline and adds Comic Pop and Pop Art without changing established Stipple, Single-Line/TSP, Half-Tone, or legacy processing. The earlier 4.47.1 release is the stable fallback until the final gate is signed off. Warhol panel selection and portrait defaults received user visual approval; testing evidence and open gates are in `QA_REPORT.md`.
 
 ## Install from source
 
@@ -97,3 +97,20 @@ The Stipple and Single-Line/TSP features were developed in conversation with est
 ## License
 
 Textify is distributed under the **PolyForm Noncommercial License 1.0.0**. See `LICENSE.md`.
+
+
+## 4.48.0 release-candidate features — Comic Pop and Pop Art
+
+Two independent, browser-native renderers were added without rewriting existing transformation algorithms. Comic Pop uses simplified color regions, luminance-sensitive Ben-Day-style dots, and gradient-informed outlines. Pop Art uses screenprint-inspired posterization, vivid color palettes, texture, and optional single, 2×2, or 3×3 panels. Both inherit the common Width, Contrast, Zoom, HTML and PNG export paths and have dedicated half-width controls.
+
+**Status: release candidate, pending final Chrome QA.** Default rendering quality across varied photographs and complete browser extension regression testing are not yet certified. Keep 4.47.1 as the accepted release until visual review and sign-off.
+
+## Version 4.48.0 new modes
+
+**Comic Pop** uses a limited comic-print palette with flat regions, dark ink outlines, selectively placed red or blue Ben-Day dots, and dot sizes that increase as the printable region darkens. Controls: Dot Size, Dot Spacing, Outline Strength, Color Simplification, and Detail Preservation. Existing Width, Contrast, Zoom and PNG/HTML export behaviors apply. No portrait detector or server processing is involved.
+
+**Pop Art** uses bold posterized screenprint color treatments. Controls: Color Levels, Color Intensity, Graphic Contrast, Print Texture, Detail Preservation and Panels (Single, 2 × 2, 3 × 3). For a grid, click a panel for a prominent selection marker, choose **Make panel N Single** above the image (or double-click the panel). **Back to Grid** returns to the same grid. Selected panel colors are deterministic; PNG/HTML exports use the selected Single output. The selection is per image session, not a new global default.
+
+## GitHub publishing checklist
+
+Before marking 4.48.0 stable, confirm the Chrome UI, all existing mode defaults, PNG/HTML exports, load-unpacked installation, no unexpected console errors, and release-candidate QA sign-off. Tag `v4.48.0` only after acceptance. See `QA_REPORT.md` and `RELEASE_NOTES_4.48.0.md`. The archive excludes caches, generated test images, repository history, and old RC distributions.

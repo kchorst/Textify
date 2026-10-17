@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Textify",
-  "version": "4.47.1",
-  "description": "Convert webpage images to ASCII, color/block, halftone, glitch, custom layouts, stipple art, and single-line/TSP art.",
+  "version": "4.48.0",
+  "description": "Convert webpage images to ASCII, color/block, halftone, glitch, stipple, single-line/TSP, Comic Pop, and screenprint Pop Art.",
   "permissions": [
     "activeTab",
     "scripting",
