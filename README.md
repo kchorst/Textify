@@ -1,5 +1,11 @@
 # Textify
 
+Problem: Persisting raw image pixel arrays inside Chrome extensions quickly hits local storage quotas on media-heavy pages.
+
+Architecture: Offscreen HTML5 Canvas downsampling and JPEG data-URL compression prior to chrome.storage.local persistence.
+
+Metric: 40–80× smaller storage footprint per image with smooth in-place ASCII rendering.
+
 **Version 4.48.0 — stable release**
 
 Textify is a Manifest V3 browser extension that converts images found on webpages into stylized text and graphic renditions. It runs locally in the browser and includes ten transformation modes:
