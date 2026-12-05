@@ -1,10 +1,6 @@
 # Textify
 
-Problem: Persisting raw image pixel arrays inside Chrome extensions quickly hits local storage quotas on media-heavy pages.
-
-Architecture: Offscreen HTML5 Canvas downsampling and JPEG data-URL compression prior to chrome.storage.local persistence.
-
-Metric: 40–80× smaller storage footprint per image with smooth in-place ASCII rendering.
+Textify began as an experiment in applying filters and transformations to images on webpages. As the extension evolved, it gained more ways to explore and create with those images.
 
 **Version 4.48.0 — stable release**
 
